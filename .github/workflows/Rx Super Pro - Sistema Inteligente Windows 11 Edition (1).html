@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rx Super Pro - Sistema de Gestión & Delivery (Windows 11 Edition)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js para IA -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Leaflet CSS & JS para el Mapa Real de Venezuela -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-light: rgba(37, 99, 235, 0.12);
+            --glass-bg: rgba(255, 255, 255, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.55);
+            --glass-card: rgba(255, 255, 255, 0.88);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --bg-wallpaper: linear-gradient(135deg, #e0e7ff 0%, #f0f9ff 50%, #dbeafe 100%);
+        }
+
+        /* Modo Oscuro Windows 11 */
+        body.dark-mode {
+            --glass-bg: rgba(24, 24, 27, 0.82);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-card: rgba(39, 39, 42, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --bg-wallpaper: linear-gradient(135deg, #09090b 0%, #18181b 50%, #1e1b4b 100%);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-wallpaper);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            transition: background 0.5s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Efecto Mica / Acrylic Windows 11 */
+        .win11-mica {
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
+        }
+
+        .win11-card {
+            background: var(--glass-card);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .win11-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.12);
+            border-color: var(--accent-color);
+        }
+
+        /* Colores Dinámicos de Acento */
+        .bg-accent { background-color: var(--accent-color) !important; }
+        .bg-accent:hover { background-color: var(--accent-hover) !important; }
+        .text-accent { color: var(--accent-color) !important; }
+        .border-accent { border-color: var(--accent-color) !important; }
+        .bg-accent-soft { background-color: var(--accent-light) !important; }
+
+        /* Animación del Logo Rx Super */
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(3deg); }
+        }
+        @keyframes logoGlow {
+            0%, 100% { box-shadow: 0 0 10px var(--accent-light); }
+            50% { box-shadow: 0 0 22px var(--accent-color); }
+        }
+        @keyframes shineSweep {
+            0% { left: -100%; }
+            20% { left: 120%; }
+            100% { left: 120%; }
+        }
+        .logo-animated-box {
+            animation: logoFloat 3.5s ease-in-out infinite, logoGlow 3s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        .logo-animated-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.6), transparent);
+            transform: skewX(-25deg);
+            animation: shineSweep 4s infinite;
+        }
+
+        /* Animación de Entrada de Pestañas (Windows 11 Window Open) */
+        @keyframes winOpen {
+            0% { opacity: 0; transform: scale(0.97) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-win-open {
+            animation: winOpen 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Animación de Escaneo Biométrico (Huella Digital) */
+        @keyframes fingerScan {
+            0% { top: 5%; opacity: 0.2; }
+            50% { top: 88%; opacity: 1; }
+            100% { top: 5%; opacity: 0.2; }
+        }
+        .scanner-laser {
+            position: absolute;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: #10b981;
+            box-shadow: 0 0 12px 3px rgba(16, 185, 129, 0.8);
+            border-radius: 99px;
+            animation: fingerScan 1.6s ease-in-out infinite;
+        }
+
+        /* Animación de Moto Delivery en movimiento */
+        @keyframes motoBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-2px) rotate(-2deg); }
+            75% { transform: translateY(1px) rotate(2deg); }
+        }
+        .moto-moving {
+            animation: motoBounce 0.6s infinite;
+        }
+
+        /* Scrollbar Windows 11 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+        /* Inputs adaptables al modo oscuro */
+        body.dark-mode input, body.dark-mode select, body.dark-mode textarea {
+            background-color: rgba(24, 24, 27, 0.9);
+            color: #f8fafc;
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        body.dark-mode .bg-white { background-color: rgba(39, 39, 42, 0.9) !important; color: #f8fafc; }
+        body.dark-mode .bg-slate-50 { background-color: rgba(24, 24, 27, 0.7) !important; }
+        body.dark-mode .text-slate-800 { color: #f1f5f9 !important; }
+        body.dark-mode .text-slate-700 { color: #e2e8f0 !important; }
+        body.dark-mode .text-slate-600 { color: #cbd5e1 !important; }
+        body.dark-mode .text-slate-500 { color: #94a3b8 !important; }
+        body.dark-mode .border-slate-100, body.dark-mode .border-slate-200 { border-color: rgba(255, 255, 255, 0.1) !important; }
+
+        /* Mapa Leaflet Z-Index fix */
+        #venezuela-map { z-index: 10; border-radius: 14px; }
+    </style>
+</head>
+<body class="h-full flex flex-col select-none">
+
+    <!-- ================= BARRA SUPERIOR WINDOWS 11 PRO (MICA HEADER) ================= -->
+    <header class="win11-mica sticky top-0 z-40 border-b px-4 sm:px-6 py-2.5 flex-shrink-0">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Logo Animado Rx Super -->
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('dashboard')">
+                <div class="logo-animated-box bg-accent text-white p-2.5 rounded-2xl shadow-lg flex items-center justify-center">
+                    <i data-lucide="shopping-cart" class="w-6 h-6 transition-transform duration-300 group-hover:scale-110"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-extrabold tracking-tight">Rx Super</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-accent-soft text-accent border border-accent/30">PRO 11</span>
+                    </div>
+                    <span class="text-[11px] opacity-75 block -mt-0.5 font-medium">POS • Delivery Venezuela • Multimoneda</span>
+                </div>
+            </div>
+
+            <!-- Tasa de Cambio BCV / Paralelo -->
+            <div class="win11-card px-3.5 py-1.5 flex items-center gap-3 shadow-sm">
+                <div>
+                    <span class="text-[9px] uppercase font-extrabold tracking-wider opacity-70 block">Tasa Oficial (USD/VES)</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold">1 $ =</span>
+                        <input type="number" id="global-rate" value="46.50" step="0.01" min="0.01" oninput="updateExchangeRate(this.value)" class="w-20 font-extrabold text-center rounded-lg border py-0.5 px-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <span class="text-xs font-extrabold text-emerald-500">Bs.</span>
+                    </div>
+                </div>
+                <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 animate-spin" style="animation-duration: 12s;"></i>
+                </div>
+            </div>
+
+            <!-- Controles Rápidos Windows 11 (Reloj + Botón Configuración) -->
+            <div class="flex items-center gap-2.5">
+                <!-- Reloj Estilo Windows 11 System Tray -->
+                <div class="hidden md:flex items-center gap-2.5 win11-card px-3.5 py-1.5 text-right">
+                    <div>
+                        <div id="live-time" class="text-xs font-extrabold text-accent"></div>
+                        <div id="live-date" class="text-[10px] opacity-75 font-medium"></div>
+                    </div>
+                    <i data-lucide="clock" class="w-4 h-4 opacity-70"></i>
+                </div>
+
+                <!-- Botón Barra de Configuración Windows 11 -->
+                <button onclick="toggleSettingsPanel()" class="win11-card p-2.5 hover:bg-accent hover:text-white transition-all flex items-center gap-2 font-semibold text-xs shadow-sm" title="Personalización y Configuración del Sistema">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Personalizar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BARRA DE NAVEGACIÓN ESTILO DOCK WINDOWS 11 -->
+        <nav class="max-w-7xl mx-auto mt-2.5 pt-2 border-t border-slate-200/40 flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto pb-1">
+            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-accent text-white shadow-sm flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i> Inicio
+            </button>
+            <button onclick="switchTab('pos')" id="btn-pos" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold opacity-80 hover:opacity-100 hover:bg-black/5 flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="store" class="w-4 h-4"></i> Punto de Venta
+            </button>
+            <button onclick="switchTab('delivery')" id="btn-delivery" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold opacity-80 hover:opacity-100 hover:bg-black/5 flex items-center gap-2 transition-all whitespace-nowrap relative">
+                <i data-lucide="bike" class="w-4 h-4"></i> Delivery Venezuela
+                <span id="delivery-badge" class="bg-rose-500 text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-full animate-pulse">2</span>
+            </button>
+            <button onclick="switchTab('productos')" id="btn-productos" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold opacity-80 hover:opacity-100 hover:bg-black/5 flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="package" class="w-4 h-4"></i> Productos
+            </button>
+            <button onclick="switchTab('categorias')" id="btn-categorias" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold opacity-80 hover:opacity-100 hover:bg-black/5 flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="layers" class="w-4 h-4"></i> Categorías
+            </button>
+            <button onclick="switchTab('clientes')" id="btn-clientes" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold opacity-80 hover:opacity-100 hover:bg-black/5 flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="users" class="w-4 h-4"></i> Clientes
+            </button>
+            <button onclick="switchTab('facturas')" id="btn-facturas" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold opacity-80 hover:opacity-100 hover:bg-black/5 flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="receipt" class="w-4 h-4"></i> Facturación
+            </button>
+        </nav>
+    </header>
+
+    <!-- ================= PANEL LATERAL DE CONFIGURACIÓN WINDOWS 11 PRO ================= -->
+    <div id="settings-drawer" class="fixed inset-y-0 right-0 w-80 sm:w-96 win11-mica z-50 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l">
+        <div class="p-5 border-b flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="p-2 rounded-xl bg-accent text-white">
+                    <i data-lucide="settings" class="w-5 h-5 animate-spin" style="animation-duration: 10s;"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base">Configuración Windows 11</h3>
+                    <p class="text-[11px] opacity-70">Apariencia, colores y fondos del sistema</p>
+                </div>
+            </div>
+            <button onclick="toggleSettingsPanel()" class="p-2 rounded-xl hover:bg-black/10 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-6 flex-grow">
+            <!-- 1. Modo Claro / Oscuro -->
+            <div class="space-y-2.5">
+                <label class="text-xs font-extrabold uppercase tracking-wider opacity-70 block">Modo del Sistema</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="setSystemTheme('light')" id="theme-btn-light" class="win11-card p-3 flex flex-col items-center gap-2 border-2 border-accent font-bold text-xs">
+                        <i data-lucide="sun" class="w-5 h-5 text-amber-500"></i>
+                        Windows Claro
+                    </button>
+                    <button onclick="setSystemTheme('dark')" id="theme-btn-dark" class="win11-card p-3 flex flex-col items-center gap-2 font-bold text-xs">
+                        <i data-lucide="moon" class="w-5 h-5 text-indigo-400"></i>
+                        Windows Oscuro
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Color de Énfasis (Accent Color) -->
+            <div class="space-y-2.5">
+                <label class="text-xs font-extrabold uppercase tracking-wider opacity-70 block">Color de Énfasis</label>
+                <div class="grid grid-cols-5 gap-2.5">
+                    <button onclick="setAccentColor('#2563eb', '#1d4ed8')" class="h-10 rounded-xl bg-blue-600 hover:scale-110 transition-transform shadow-md ring-2 ring-offset-2 ring-blue-500" title="Azul Windows 11"></button>
+                    <button onclick="setAccentColor('#7c3aed', '#6d28d9')" class="h-10 rounded-xl bg-violet-600 hover:scale-110 transition-transform shadow-md" title="Púrpura Fluent"></button>
+                    <button onclick="setAccentColor('#059669', '#047857')" class="h-10 rounded-xl bg-emerald-600 hover:scale-110 transition-transform shadow-md" title="Esmeralda Venezuela"></button>
+                    <button onclick="setAccentColor('#e11d48', '#be123c')" class="h-10 rounded-xl bg-rose-600 hover:scale-110 transition-transform shadow-md" title="Carmesí"></button>
+                    <button onclick="setAccentColor('#d97706', '#b45309')" class="h-10 rounded-xl bg-amber-600 hover:scale-110 transition-transform shadow-md" title="Ámbar Dorado"></button>
+                </div>
+            </div>
+
+            <!-- 3. Múltiples Opciones de Fondo (Wallpapers Windows 11) -->
+            <div class="space-y-2.5">
+                <label class="text-xs font-extrabold uppercase tracking-wider opacity-70 block">Fondos de Pantalla (Wallpapers)</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="setWallpaper('bloom-light')" class="group relative h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-accent transition-all shadow-sm">
+                        <div class="w-full h-full bg-gradient-to-br from-blue-100 via-indigo-100 to-sky-200"></div>
+                        <span class="absolute bottom-1.5 left-2 text-[10px] font-bold text-slate-800 bg-white/80 px-2 py-0.5 rounded-md">Bloom Claro</span>
+                    </button>
+                    <button onclick="setWallpaper('bloom-dark')" class="group relative h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-accent transition-all shadow-sm">
+                        <div class="w-full h-full bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950"></div>
+                        <span class="absolute bottom-1.5 left-2 text-[10px] font-bold text-white bg-black/60 px-2 py-0.5 rounded-md">Bloom Noche</span>
+                    </button>
+                    <button onclick="setWallpaper('aurora')" class="group relative h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-accent transition-all shadow-sm">
+                        <div class="w-full h-full bg-gradient-to-tr from-emerald-200 via-teal-100 to-cyan-200"></div>
+                        <span class="absolute bottom-1.5 left-2 text-[10px] font-bold text-slate-800 bg-white/80 px-2 py-0.5 rounded-md">Aurora Salto Ángel</span>
+                    </button>
+                    <button onclick="setWallpaper('sunset')" class="group relative h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-accent transition-all shadow-sm">
+                        <div class="w-full h-full bg-gradient-to-tr from-amber-200 via-rose-200 to-purple-200"></div>
+                        <span class="absolute bottom-1.5 left-2 text-[10px] font-bold text-slate-800 bg-white/80 px-2 py-0.5 rounded-md">Atardecer Caribe</span>
+                    </button>
+                    <button onclick="setWallpaper('mica-img-1')" class="group relative h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-accent transition-all shadow-sm col-span-2">
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80" alt="Abstract 3D" class="w-full h-full object-cover">
+                        <span class="absolute bottom-1.5 left-2 text-[10px] font-bold text-white bg-black/60 px-2 py-0.5 rounded-md">Fluido 3D Windows 11 Pro</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Configuración de Sucursal -->
+            <div class="space-y-2.5 pt-3 border-t">
+                <label class="text-xs font-extrabold uppercase tracking-wider opacity-70 block">Sede Principal Venezuela</label>
+                <select id="store-branch-select" onchange="changeStoreBranch(this.value)" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold">
+                    <option value="caracas">Caracas - Sabana Grande (Distrito Capital)</option>
+                    <option value="calabozo">Calabozo - Centro (Estado Guárico)</option>
+                    <option value="valencia">Valencia - Av. Bolívar (Carabobo)</option>
+                    <option value="maracaibo">Maracaibo - Bella Vista (Zulia)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CONTENEDOR PRINCIPAL ================= -->
+    <main class="flex-grow overflow-y-auto p-4 sm:p-6 max-w-7xl mx-auto w-full space-y-6">
+        
+        <!-- NOTIFICACIONES TOAST WINDOWS 11 -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5"></div>
+
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-content block space-y-6 animate-win-open">
+            <!-- KPIs Principales -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="win11-card p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs opacity-70 font-semibold uppercase">Ventas del Día</span>
+                        <h3 class="text-xl font-extrabold mt-1 text-accent" id="dash-sales-today">$0.00</h3>
+                        <span class="text-xs text-emerald-500 font-bold block" id="dash-sales-today-bs">Bs. 0.00</span>
+                        <span class="text-[11px] opacity-75 mt-1 block" id="dash-sales-count">0 Facturas</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-emerald-500/15 text-emerald-500">
+                        <i data-lucide="trending-up" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="win11-card p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs opacity-70 font-semibold uppercase">Inventario Total</span>
+                        <h3 class="text-2xl font-extrabold mt-1" id="dash-total-products">0</h3>
+                        <span class="text-xs text-rose-500 font-bold mt-1 block" id="dash-low-stock-count">0 stock crítico</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-accent-soft text-accent">
+                        <i data-lucide="package" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="win11-card p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs opacity-70 font-semibold uppercase">Deliverys Activos</span>
+                        <h3 class="text-2xl font-extrabold mt-1" id="dash-active-deliveries">2</h3>
+                        <span class="text-xs text-amber-500 font-bold mt-1 block">En ruta nacional</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-500/15 text-amber-500">
+                        <i data-lucide="bike" class="w-6 h-6 moto-moving"></i>
+                    </div>
+                </div>
+
+                <div class="win11-card p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs opacity-70 font-semibold uppercase">Clientes Fidelidad</span>
+                        <h3 class="text-2xl font-extrabold mt-1" id="dash-total-clients">0</h3>
+                        <span class="text-xs text-indigo-400 font-bold mt-1 block">Biopago Activo</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-purple-500/15 text-purple-500">
+                        <i data-lucide="fingerprint" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner Asesor Estratégico -->
+            <div class="win11-card p-6 bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white flex flex-col md:flex-row items-center justify-between gap-6 border-0 shadow-xl">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-emerald-300 text-xs font-bold">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Optimización Comercial
+                    </div>
+                    <h3 class="text-xl font-extrabold">Asesor Estratégico & Combos Duales ($ / Bs.)</h3>
+                    <p class="text-xs text-slate-300 max-w-2xl leading-relaxed">
+                        Analiza el stock crítico, sugiere órdenes de compra y genera combos promocionales ajustados a la tasa del día en segundos.
+                    </p>
+                </div>
+                <button onclick="generateBusinessAnalysis()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl shadow-lg transition-all hover:scale-105 flex items-center gap-2 text-xs uppercase tracking-wider whitespace-nowrap">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i> Optimizar Negocio
+                </button>
+            </div>
+
+            <!-- Grid Inferior Dashboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Alertas Stock -->
+                <div class="win11-card p-5 lg:col-span-2">
+                    <div class="flex items-center justify-between border-b pb-3 mb-3">
+                        <h2 class="text-base font-extrabold flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="text-amber-500 w-5 h-5"></i> Reposición Urgente de Inventario
+                        </h2>
+                        <span class="text-[10px] bg-rose-500/15 text-rose-500 px-2.5 py-1 rounded-full font-extrabold uppercase">Alerta Roja</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="opacity-60 border-b">
+                                    <th class="py-2">Producto</th>
+                                    <th class="py-2">Categoría</th>
+                                    <th class="py-2 text-center">Mínimo</th>
+                                    <th class="py-2 text-right">Stock Actual</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-low-stock-list" class="divide-y divide-slate-200/30"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Últimas Facturas -->
+                <div class="win11-card p-5">
+                    <div class="flex items-center justify-between border-b pb-3 mb-3">
+                        <h2 class="text-base font-extrabold flex items-center gap-2">
+                            <i data-lucide="receipt" class="text-accent w-5 h-5"></i> Ventas Recientes
+                        </h2>
+                    </div>
+                    <div class="space-y-3 max-h-[280px] overflow-y-auto pr-1" id="dashboard-recent-sales"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: PUNTO DE VENTA (POS) CON IMÁGENES ================= -->
+        <section id="tab-pos" class="tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6 animate-win-open">
+            <!-- Catálogo Visual -->
+            <div class="lg:col-span-7 flex flex-col space-y-4">
+                <!-- Filtros -->
+                <div class="win11-card p-4">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-extrabold uppercase opacity-70 tracking-wider">Categorías del Supermercado</span>
+                        <button onclick="filterPOSCategory('all')" class="text-xs text-accent font-bold hover:underline">Mostrar Todo</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="pos-category-filters"></div>
+                </div>
+
+                <!-- Buscador -->
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 opacity-50">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </span>
+                    <input type="text" id="pos-search" oninput="renderPOSProducts()" placeholder="Buscar producto por nombre o código de barras..." class="w-full pl-10 pr-4 py-3 win11-card rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                </div>
+
+                <!-- Grid de Productos con Imágenes -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 overflow-y-auto max-h-[540px] pr-1 pb-2" id="pos-products-grid"></div>
+            </div>
+
+            <!-- Carrito & Checkout -->
+            <div class="lg:col-span-5 win11-card flex flex-col h-[690px] overflow-hidden">
+                <div class="p-4 border-b flex-shrink-0 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-extrabold flex items-center gap-2">
+                            <i data-lucide="shopping-bag" class="text-accent w-5 h-5"></i> Carrito Actual
+                        </h2>
+                        <button onclick="generateRecipeFromCart()" class="text-[11px] bg-accent-soft text-accent font-extrabold px-3 py-1.5 rounded-xl flex items-center gap-1.5 hover:scale-105 transition-transform">
+                            <i data-lucide="utensils" class="w-3.5 h-3.5"></i> Sugerir Receta
+                        </button>
+                    </div>
+                    
+                    <!-- Cliente + Toggle Delivery -->
+                    <div class="grid grid-cols-1 gap-2">
+                        <div class="flex gap-2">
+                            <select id="pos-client-select" class="flex-grow border rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none"></select>
+                            <button onclick="openModal('modal-cliente')" class="p-2 bg-accent text-white rounded-xl hover:opacity-90 transition-opacity" title="Nuevo Cliente Rápido">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Opción Enviar por Delivery -->
+                        <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 cursor-pointer">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="bike" class="w-4 h-4 text-amber-600"></i>
+                                <span class="text-xs font-bold">¿Incluir Envío Delivery? (+ $2.50)</span>
+                            </div>
+                            <input type="checkbox" id="pos-delivery-toggle" onchange="renderCart()" class="w-4 h-4 accent-blue-600 rounded">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Lista Items -->
+                <div class="flex-grow overflow-y-auto p-4 divide-y divide-slate-200/30" id="pos-cart-items"></div>
+
+                <!-- Resumen y Botón Abrir Pasarela de Pago -->
+                <div class="p-4 bg-black/5 border-t flex-shrink-0 space-y-3">
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between opacity-80">
+                            <span>Subtotal:</span>
+                            <span id="pos-subtotal" class="font-bold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between opacity-80">
+                            <span>IVA (16%):</span>
+                            <span id="pos-tax" class="font-bold">$0.00</span>
+                        </div>
+                        <div id="pos-delivery-fee-row" class="hidden flex justify-between text-amber-600 font-bold">
+                            <span>Tarifa Delivery Express:</span>
+                            <span>$2.50</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-slate-300/40">
+                            <span class="text-sm font-extrabold">TOTAL A PAGAR:</span>
+                            <div class="text-right">
+                                <span id="pos-total" class="text-lg font-extrabold text-accent block">$0.00</span>
+                                <span id="pos-total-bs" class="text-xs font-extrabold text-emerald-500 block">Bs. 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="clearCart()" class="py-3 px-3 border rounded-xl font-bold text-xs hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center gap-1.5">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i> Limpiar
+                        </button>
+                        <button onclick="openPaymentModal()" class="col-span-2 py-3 px-4 bg-accent text-white font-extrabold rounded-xl text-xs uppercase tracking-wider shadow-lg hover:scale-[1.02] transition-transform flex items-center justify-center gap-2">
+                            <i data-lucide="wallet" class="w-4 h-4"></i> Procesar Pago
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: SISTEMA DE DELIVERY & MAPA DE VENEZUELA ================= -->
+        <section id="tab-delivery" class="tab-content hidden space-y-6 animate-win-open">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold flex items-center gap-2.5">
+                        <i data-lucide="map-pin" class="text-rose-500 w-6 h-6"></i> Centro de Control Delivery Venezuela
+                    </h2>
+                    <p class="text-xs opacity-75">Rastreo satelital en tiempo real, cobertura nacional y despacho de motorizados.</p>
+                </div>
+                <button onclick="openNewDeliveryModal()" class="bg-accent text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-lg flex items-center gap-2 hover:scale-105 transition-transform">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Nuevo Envío Express
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Mapa Interactivo de Venezuela -->
+                <div class="lg:col-span-7 win11-card p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span> Mapa Geográfico de Venezuela
+                        </span>
+                        <div class="flex gap-1.5 flex-wrap">
+                            <button onclick="focusVenezuelaCity(10.4806, -66.9036, 'Caracas')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white transition-colors">Caracas</button>
+                            <button onclick="focusVenezuelaCity(8.9322, -67.4281, 'Calabozo')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white transition-colors">Calabozo</button>
+                            <button onclick="focusVenezuelaCity(10.1620, -68.0077, 'Valencia')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white transition-colors">Valencia</button>
+                            <button onclick="focusVenezuelaCity(10.6545, -71.6406, 'Maracaibo')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white transition-colors">Maracaibo</button>
+                            <button onclick="resetVenezuelaMap()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-500/15 hover:bg-slate-500/25">Vista País</button>
+                        </div>
+                    </div>
+                    <!-- Contenedor Mapa Leaflet -->
+                    <div id="venezuela-map" class="w-full h-[420px] shadow-inner border"></div>
+                </div>
+
+                <!-- Lista de Pedidos en Ruta -->
+                <div class="lg:col-span-5 win11-card p-5 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-base font-extrabold border-b pb-3 mb-3 flex items-center justify-between">
+                            <span>Órdenes de Delivery Activas</span>
+                            <span class="text-xs text-emerald-500 font-bold">GPS Activo</span>
+                        </h3>
+                        <div id="delivery-orders-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                            <!-- Dinámico por JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: CATÁLOGO DE PRODUCTOS (CON IMÁGENES) ================= -->
+        <section id="tab-productos" class="tab-content hidden space-y-6 animate-win-open">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold">Catálogo Visual de Productos</h2>
+                    <p class="text-xs opacity-75">Gestiona fotografías, precios en divisas ($ / Bs.) y existencias en tiempo real.</p>
+                </div>
+                <button onclick="openProductModal()" class="bg-accent text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-lg flex items-center gap-2 hover:scale-105 transition-transform">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Nuevo Producto
+                </button>
+            </div>
+
+            <div class="win11-card overflow-hidden">
+                <div class="p-4 border-b flex flex-col sm:flex-row gap-3 justify-between items-center">
+                    <div class="relative w-full sm:w-80">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 opacity-50">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="product-search" oninput="renderProductTable()" placeholder="Buscar producto o código..." class="w-full pl-9 pr-4 py-2 border rounded-xl text-xs focus:outline-none">
+                    </div>
+                    <select id="product-filter-category" onchange="renderProductTable()" class="w-full sm:w-auto border rounded-xl px-3 py-2 text-xs font-semibold">
+                        <option value="all">Todas las Categorías</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="uppercase font-extrabold opacity-60 border-b">
+                            <tr>
+                                <th class="px-5 py-3.5">Producto e Imagen</th>
+                                <th class="px-5 py-3.5">Categoría</th>
+                                <th class="px-5 py-3.5 text-center">Código</th>
+                                <th class="px-5 py-3.5 text-right">Precio USD</th>
+                                <th class="px-5 py-3.5 text-right">Precio Bs.</th>
+                                <th class="px-5 py-3.5 text-center">Stock</th>
+                                <th class="px-5 py-3.5 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-table-body" class="divide-y divide-slate-200/30"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: CATEGORÍAS ================= -->
+        <section id="tab-categorias" class="tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6 animate-win-open">
+            <div class="lg:col-span-4 win11-card p-6 h-fit space-y-4">
+                <h3 class="text-lg font-extrabold" id="category-form-title">Nueva Categoría</h3>
+                <form id="category-form" onsubmit="saveCategory(event)" class="space-y-4">
+                    <input type="hidden" id="category-id">
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Nombre</label>
+                        <input type="text" id="category-name" required placeholder="Ej. Charcutería" class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Descripción</label>
+                        <textarea id="category-description" rows="3" placeholder="Detalles de la categoría..." class="w-full px-3 py-2 border rounded-xl text-xs"></textarea>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex-grow bg-accent text-white py-2.5 rounded-xl font-bold text-xs shadow">Guardar</button>
+                        <button type="button" onclick="resetCategoryForm()" class="px-4 py-2.5 border rounded-xl text-xs font-bold">Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="lg:col-span-8 win11-card overflow-hidden">
+                <div class="p-4 border-b font-extrabold text-sm">Categorías Activas</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="uppercase font-extrabold opacity-60 border-b">
+                            <tr>
+                                <th class="px-5 py-3.5">Categoría</th>
+                                <th class="px-5 py-3.5">Descripción</th>
+                                <th class="px-5 py-3.5 text-center">Productos</th>
+                                <th class="px-5 py-3.5 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="category-table-body" class="divide-y divide-slate-200/30"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 6: CLIENTES ================= -->
+        <section id="tab-clientes" class="tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6 animate-win-open">
+            <div class="lg:col-span-4 win11-card p-6 h-fit space-y-4">
+                <h3 class="text-lg font-extrabold" id="client-form-title">Registrar Cliente</h3>
+                <form id="client-form" onsubmit="saveClient(event)" class="space-y-3">
+                    <input type="hidden" id="client-id">
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Nombre Completo</label>
+                        <input type="text" id="client-name" required placeholder="Ej. María Fernanda Pérez" class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Cédula / RIF</label>
+                        <input type="text" id="client-gov-id" required placeholder="Ej. V-18456789" class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Teléfono (Pago Móvil)</label>
+                        <input type="tel" id="client-phone" placeholder="Ej. 0414-1234567" class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Dirección Delivery</label>
+                        <input type="text" id="client-address" placeholder="Ej. Urb. Centro, Calabozo" class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit" class="flex-grow bg-accent text-white py-2.5 rounded-xl font-bold text-xs shadow">Guardar Cliente</button>
+                        <button type="button" onclick="resetClientForm()" class="px-4 py-2.5 border rounded-xl text-xs font-bold">Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="lg:col-span-8 win11-card overflow-hidden">
+                <div class="p-4 border-b flex justify-between items-center">
+                    <span class="font-extrabold text-sm">Directorio de Clientes</span>
+                    <input type="text" id="client-search" oninput="renderClientTable()" placeholder="Buscar cliente..." class="px-3 py-1.5 border rounded-xl text-xs">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="uppercase font-extrabold opacity-60 border-b">
+                            <tr>
+                                <th class="px-5 py-3.5">Cliente</th>
+                                <th class="px-5 py-3.5">Cédula/RIF</th>
+                                <th class="px-5 py-3.5">Teléfono</th>
+                                <th class="px-5 py-3.5">Dirección</th>
+                                <th class="px-5 py-3.5 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="client-table-body" class="divide-y divide-slate-200/30"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 7: HISTORIAL DE FACTURACIÓN ================= -->
+        <section id="tab-facturas" class="tab-content hidden space-y-6 animate-win-open">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-extrabold">Historial de Facturación Digital</h2>
+                    <p class="text-xs opacity-75">Registro fiscal multimoneda con detalle de método de pago y delivery.</p>
+                </div>
+            </div>
+
+            <div class="win11-card overflow-hidden">
+                <div class="p-4 border-b flex justify-between items-center">
+                    <input type="text" id="invoice-search" oninput="renderInvoiceTable()" placeholder="Buscar por N° Factura, cliente o método..." class="w-full sm:w-80 px-4 py-2 border rounded-xl text-xs">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="uppercase font-extrabold opacity-60 border-b">
+                            <tr>
+                                <th class="px-5 py-3.5">N° Factura</th>
+                                <th class="px-5 py-3.5">Fecha</th>
+                                <th class="px-5 py-3.5">Cliente</th>
+                                <th class="px-5 py-3.5">Método Pago</th>
+                                <th class="px-5 py-3.5 text-right">Total USD</th>
+                                <th class="px-5 py-3.5 text-right">Total Bs.</th>
+                                <th class="px-5 py-3.5 text-center">Comprobante</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-table-body" class="divide-y divide-slate-200/30"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODAL: PASARELA DE PAGO MODERNA (EFECTIVO, PAGO MÓVIL, TARJETA, BIOPAGO HUELLA) ================= -->
+    <div id="modal-pago" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="win11-mica rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden animate-win-open">
+            <div class="bg-accent p-5 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    <div>
+                        <h3 class="font-extrabold text-base">Pasarela de Pago Segura Rx Super</h3>
+                        <p class="text-[11px] opacity-85">Selecciona el instrumento financiero del cliente</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-pago')" class="p-1.5 rounded-xl hover:bg-white/20">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Resumen Monto a Cobrar -->
+                <div class="win11-card p-4 flex items-center justify-between bg-accent-soft">
+                    <div>
+                        <span class="text-[10px] uppercase font-extrabold opacity-75">Total a Cancelar</span>
+                        <div class="text-2xl font-extrabold text-accent" id="pay-modal-usd">$0.00</div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] uppercase font-extrabold opacity-75">Equivalente Bolívares</span>
+                        <div class="text-xl font-extrabold text-emerald-500" id="pay-modal-bs">Bs. 0.00</div>
+                    </div>
+                </div>
+
+                <!-- Selector de 4 Métodos de Pago -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button type="button" onclick="selectPaymentMethod('Efectivo')" id="pm-btn-Efectivo" class="pm-btn win11-card p-3 flex flex-col items-center gap-1.5 border-2 border-accent text-accent font-extrabold text-xs">
+                        <i data-lucide="banknote" class="w-6 h-6"></i>
+                        Efectivo
+                    </button>
+                    <button type="button" onclick="selectPaymentMethod('Pago Móvil')" id="pm-btn-Pago Móvil" class="pm-btn win11-card p-3 flex flex-col items-center gap-1.5 font-bold text-xs">
+                        <i data-lucide="smartphone" class="w-6 h-6 text-indigo-500"></i>
+                        Pago Móvil
+                    </button>
+                    <button type="button" onclick="selectPaymentMethod('Tarjeta')" id="pm-btn-Tarjeta" class="pm-btn win11-card p-3 flex flex-col items-center gap-1.5 font-bold text-xs">
+                        <i data-lucide="credit-card" class="w-6 h-6 text-amber-500"></i>
+                        Tarjeta
+                    </button>
+                    <button type="button" onclick="selectPaymentMethod('Biopago Huella')" id="pm-btn-Biopago Huella" class="pm-btn win11-card p-3 flex flex-col items-center gap-1.5 font-bold text-xs">
+                        <i data-lucide="fingerprint" class="w-6 h-6 text-emerald-500"></i>
+                        Biopago
+                    </button>
+                </div>
+
+                <!-- Panel Dinámico según Método de Pago -->
+                <div id="payment-method-details" class="win11-card p-4 min-h-[150px] flex flex-col justify-center">
+                    <!-- Se renderiza dinámicamente -->
+                </div>
+
+                <!-- Dirección si lleva Delivery -->
+                <div id="payment-delivery-address-box" class="hidden space-y-1.5">
+                    <label class="text-xs font-extrabold text-amber-600 flex items-center gap-1.5">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i> Destino del Delivery en Venezuela
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="pay-delivery-city" class="px-3 py-2 border rounded-xl text-xs font-bold">
+                            <option value="Caracas">Caracas (Distrito Capital)</option>
+                            <option value="Calabozo">Calabozo (Guárico)</option>
+                            <option value="Valencia">Valencia (Carabobo)</option>
+                            <option value="Maracaibo">Maracaibo (Zulia)</option>
+                        </select>
+                        <input type="text" id="pay-delivery-address" placeholder="Calle, Casa / Edificio..." class="px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('modal-pago')" class="px-4 py-3 border rounded-xl text-xs font-bold">Cancelar</button>
+                    <button type="button" id="confirm-payment-btn" onclick="finalizeCheckout()" class="flex-grow bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Confirmar y Emitir Factura
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: AGREGAR/EDITAR PRODUCTO CON IMAGEN ================= -->
+    <div id="modal-producto" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="win11-mica rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden animate-win-open">
+            <div class="bg-accent p-4 text-white flex justify-between items-center">
+                <h3 class="font-extrabold text-base" id="product-modal-title">Registrar Producto</h3>
+                <button onclick="closeModal('modal-producto')" class="p-1.5 rounded-xl hover:bg-white/20">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="product-modal-form" onsubmit="saveProduct(event)" class="p-6 space-y-4">
+                <input type="hidden" id="modal-product-id">
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold opacity-75 mb-1">Nombre del Producto</label>
+                        <input type="text" id="modal-product-name" required placeholder="Ej. Harina P.A.N. 1Kg" class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold opacity-75 mb-1">URL de Imagen del Producto (Opcional)</label>
+                        <input type="url" id="modal-product-image" placeholder="https://ejemplo.com/imagen.jpg" class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Categoría</label>
+                        <select id="modal-product-category" required class="w-full px-3 py-2 border rounded-xl text-xs"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Código de Barras</label>
+                        <input type="text" id="modal-product-code" required placeholder="75912345" class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Precio USD ($)</label>
+                        <input type="number" step="0.01" min="0" id="modal-product-price" oninput="calculateModalBs(this.value)" required class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Equivalente Bs.</label>
+                        <input type="text" id="modal-product-price-bs" disabled value="Bs. 0.00" class="w-full px-3 py-2 border rounded-xl text-xs font-extrabold text-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Stock Inicial</label>
+                        <input type="number" min="0" id="modal-product-stock" required class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold opacity-75 mb-1">Stock Mínimo</label>
+                        <input type="number" min="0" id="modal-product-min" required class="w-full px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t">
+                    <button type="button" onclick="closeModal('modal-producto')" class="px-4 py-2 border rounded-xl text-xs font-bold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-accent text-white rounded-xl text-xs font-extrabold shadow">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: FACTURA DIGITAL MODERNA (VISUALIZADOR) ================= -->
+    <div id="modal-factura" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full shadow-2xl overflow-hidden animate-win-open">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-check-2" class="w-5 h-5 text-emerald-400"></i>
+                    <span class="text-xs font-extrabold uppercase tracking-wider">Factura Electrónica Rx Super</span>
+                </div>
+                <div class="flex gap-1.5">
+                    <button onclick="printReceiptSimulated()" class="p-2 bg-white/10 hover:bg-white/20 rounded-xl text-emerald-300" title="Imprimir">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeModal('modal-factura')" class="p-2 bg-white/10 hover:bg-white/20 rounded-xl">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 font-mono text-xs leading-relaxed space-y-3 max-h-[75vh] overflow-y-auto" id="receipt-thermal-view">
+                <div class="text-center border-b border-dashed border-slate-300 pb-3">
+                    <h2 class="text-lg font-black tracking-tight text-slate-900">RX SUPER PRO C.A.</h2>
+                    <p class="text-[10px] text-slate-500">RIF: J-50021345-0 • Sistema Certificado</p>
+                    <p class="text-[10px] text-slate-500">Venezuela • Atención 24/7</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1 text-[11px] border-b border-dashed border-slate-300 pb-3">
+                    <div><strong>FACTURA:</strong> <span id="rec-number" class="font-bold text-blue-700"></span></div>
+                    <div class="text-right"><strong>TASA:</strong> <span id="rec-rate"></span> Bs/$</div>
+                    <div><strong>FECHA:</strong> <span id="rec-date"></span></div>
+                    <div class="text-right"><strong>HORA:</strong> <span id="rec-time"></span></div>
+                    <div class="col-span-2 mt-1">
+                        <strong>PAGO:</strong> <span id="rec-payment-method" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold"></span>
+                    </div>
+                    <div id="rec-delivery-badge" class="col-span-2 hidden">
+                        <strong>DELIVERY:</strong> <span id="rec-delivery-info" class="text-amber-700 font-bold"></span>
+                    </div>
+                </div>
+
+                <div class="border-b border-dashed border-slate-300 pb-2 text-[11px]">
+                    <p><strong>CLIENTE:</strong> <span id="rec-client-name"></span></p>
+                    <p><strong>CÉDULA/RIF:</strong> <span id="rec-client-id"></span></p>
+                </div>
+
+                <div id="rec-items-list" class="space-y-2 py-1"></div>
+
+                <div class="border-t-2 border-dashed border-slate-400 pt-3 space-y-1">
+                    <div class="flex justify-between">
+                        <span>SUBTOTAL:</span>
+                        <span id="rec-subtotal"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>IVA (16%):</span>
+                        <span id="rec-tax"></span>
+                    </div>
+                    <div id="rec-delivery-row" class="hidden flex justify-between text-amber-700 font-bold">
+                        <span>ENVÍO DELIVERY:</span>
+                        <span>$2.50</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-black pt-2 border-t">
+                        <span>TOTAL USD:</span>
+                        <span id="rec-total" class="text-blue-700"></span>
+                    </div>
+                    <div class="flex justify-between text-sm font-black text-emerald-700">
+                        <span>TOTAL BOLÍVARES:</span>
+                        <span id="rec-total-bs"></span>
+                    </div>
+                </div>
+
+                <div class="text-center pt-4 border-t border-dashed border-slate-300">
+                    <p class="font-bold text-[10px]">¡GRACIAS POR PREFERIR RX SUPER PRO!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: NUEVO DELIVERY EXPRESS ================= -->
+    <div id="modal-delivery" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="win11-mica rounded-3xl max-w-md w-full shadow-2xl overflow-hidden animate-win-open">
+            <div class="bg-accent p-4 text-white flex justify-between items-center">
+                <h3 class="font-extrabold text-base flex items-center gap-2"><i data-lucide="bike" class="w-5 h-5"></i> Despachar Delivery Nacional</h3>
+                <button onclick="closeModal('modal-delivery')" class="p-1.5 rounded-xl hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="createManualDelivery(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold opacity-75 mb-1">Cliente Destinatario</label>
+                    <input type="text" id="del-client" required placeholder="Ej. José Gregorio Hernández" class="w-full px-3 py-2 border rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold opacity-75 mb-1">Ciudad en Venezuela</label>
+                    <select id="del-city" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
+                        <option value="Caracas">Caracas (Distrito Capital)</option>
+                        <option value="Calabozo">Calabozo (Estado Guárico)</option>
+                        <option value="Valencia">Valencia (Estado Carabobo)</option>
+                        <option value="Maracaibo">Maracaibo (Estado Zulia)</option>
+                        <option value="Barquisimeto">Barquisimeto (Estado Lara)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold opacity-75 mb-1">Dirección Exacta</label>
+                    <input type="text" id="del-address" required placeholder="Av. Principal, Casa #14" class="w-full px-3 py-2 border rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold opacity-75 mb-1">Motorizado Asignado</label>
+                    <select id="del-driver" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
+                        <option value="Carlos 'Rayo' Méndez (Moto Bera SBR)">Carlos 'Rayo' Méndez (Moto Bera SBR)</option>
+                        <option value="Luisana Torres (Empire Horse)">Luisana Torres (Empire Horse)</option>
+                        <option value="Pedro Rojas (Yamaha YBR)">Pedro Rojas (Yamaha YBR)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-delivery')" class="px-4 py-2 border rounded-xl text-xs font-bold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-accent text-white rounded-xl text-xs font-extrabold shadow">Activar Ruta GPS</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CLIENTE RÁPIDO ================= -->
+    <div id="modal-cliente" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="win11-mica rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden animate-win-open">
+            <div class="bg-accent p-4 text-white flex justify-between items-center">
+                <h3 class="font-extrabold text-sm">Nuevo Cliente Express</h3>
+                <button onclick="closeModal('modal-cliente')" class="p-1 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="quickSaveClient(event)" class="p-5 space-y-3">
+                <input type="text" id="quick-client-name" required placeholder="Nombre Completo" class="w-full px-3 py-2 border rounded-xl text-xs">
+                <input type="text" id="quick-client-gov-id" required placeholder="Cédula o RIF (Ej. V-20123456)" class="w-full px-3 py-2 border rounded-xl text-xs">
+                <input type="tel" id="quick-client-phone" placeholder="Teléfono (Ej. 0412-1234567)" class="w-full px-3 py-2 border rounded-xl text-xs">
+                <input type="text" id="quick-client-address" placeholder="Dirección Delivery" class="w-full px-3 py-2 border rounded-xl text-xs">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-cliente')" class="px-3 py-1.5 text-xs font-bold">Cancelar</button>
+                    <button type="submit" class="px-4 py-1.5 bg-accent text-white rounded-xl text-xs font-extrabold">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: ASISTENTE ESTRATÉGICO ================= -->
+    <div id="modal-ai-result" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="win11-mica rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-win-open">
+            <div class="bg-gradient-to-r from-indigo-800 to-blue-900 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-emerald-300"></i>
+                    <h3 class="font-extrabold text-base" id="ai-modal-title">Asistente Rx Super</h3>
+                </div>
+                <button onclick="closeModal('modal-ai-result')" class="p-1.5 rounded-xl hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-3 flex-grow text-xs leading-relaxed" id="ai-modal-body"></div>
+            <div class="p-4 border-t flex justify-between">
+                <button onclick="copyToClipboard('ai-modal-body')" class="px-4 py-2 border rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar
+                </button>
+                <button onclick="closeModal('modal-ai-result')" class="px-5 py-2 bg-accent text-white rounded-xl text-xs font-extrabold">Listo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT COMPLETO ================= -->
+    <script>
+        const apiKey = "";
+        let tasaCambio = 46.50;
+        let selectedPaymentMethod = "Efectivo";
+        let biopagoVerified = false;
+        let venMap = null;
+        let deliveryMarkers = [];
+
+        // Coordenadas reales de ciudades de Venezuela
+        const VENEZUELA_CITIES = {
+            "Caracas": { lat: 10.4806, lng: -66.9036 },
+            "Calabozo": { lat: 8.9322, lng: -67.4281 },
+            "Valencia": { lat: 10.1620, lng: -68.0077 },
+            "Maracaibo": { lat: 10.6545, lng: -71.6406 },
+            "Barquisimeto": { lat: 10.0678, lng: -69.3474 }
+        };
+
+        // --- BASE DE DATOS INICIAL CON IMÁGENES DE ALTA CALIDAD ---
+        let categorias = [
+            { id: "cat-1", name: "Frutas y Verduras", description: "Cosecha fresca nacional" },
+            { id: "cat-2", name: "Lácteos y Quesos", description: "Leches, quesos llaneros y yogures" },
+            { id: "cat-3", name: "Carnes y Aves", description: "Cortes frescos seleccionados" },
+            { id: "cat-4", name: "Despensa Venezolana", description: "Harina P.A.N., arroz, café y aceites" },
+            { id: "cat-5", name: "Bebidas", description: "Refrescos, maltas y jugos" }
+        ];
+
+        let productos = [
+            { id: "prod-1", name: "Manzana Roja Gala", categoryId: "cat-1", code: "759001", price: 1.35, stock: 120, minStock: 20, unit: "Kg", image: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80" },
+            { id: "prod-2", name: "Plátano Maduro Llanero", categoryId: "cat-1", code: "759002", price: 0.65, stock: 9, minStock: 15, unit: "Kg", image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80" },
+            { id: "prod-3", name: "Leche Completa 1L", categoryId: "cat-2", code: "759003", price: 1.60, stock: 75, minStock: 15, unit: "Und", image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=400&q=80" },
+            { id: "prod-4", name: "Queso Blanco Llanero", categoryId: "cat-2", code: "759004", price: 4.80, stock: 30, minStock: 8, unit: "Kg", image: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=400&q=80" },
+            { id: "prod-5", name: "Pechuga de Pollo Fresca", categoryId: "cat-3", code: "759005", price: 5.50, stock: 4, minStock: 10, unit: "Kg", image: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=400&q=80" },
+            { id: "prod-6", name: "Harina de Maíz P.A.N. 1Kg", categoryId: "cat-4", code: "759006", price: 1.15, stock: 240, minStock: 30, unit: "Paq", image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80" },
+            { id: "prod-7", name: "Aceite Vegetal 1L", categoryId: "cat-4", code: "759007", price: 3.40, stock: 50, minStock: 12, unit: "Und", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80" },
+            { id: "prod-8", name: "Refresco Cola 2 Litros", categoryId: "cat-5", code: "759008", price: 2.20, stock: 85, minStock: 20, unit: "Und", image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80" }
+        ];
+
+        let clientes = [
+            { id: "cli-gen", name: "Consumidor Final", govId: "V-00000000", phone: "N/A", address: "Tienda Física" },
+            { id: "cli-1", name: "Carlos Arturo Castro", govId: "V-14210452", phone: "0412-4569871", address: "Av. Miranda, Calabozo" },
+            { id: "cli-2", name: "Valentina Mendoza", govId: "V-21965842", phone: "0414-4875566", address: "Altamira, Caracas" }
+        ];
+
+        let facturas = [
+            {
+                id: "FACT-00001",
+                timestamp: new Date(),
+                clientId: "cli-1",
+                rateApplied: 46.50,
+                items: [{ productId: "prod-6", quantity: 4, price: 1.15 }, { productId: "prod-4", quantity: 1, price: 4.80 }],
+                subtotal: 9.40,
+                tax: 1.50,
+                deliveryFee: 2.50,
+                total: 13.40,
+                paymentMethod: "Biopago Huella",
+                deliveryCity: "Calabozo",
+                deliveryAddress: "Av. Miranda, Calabozo"
+            },
+            {
+                id: "FACT-00002",
+                timestamp: new Date(),
+                clientId: "cli-2",
+                rateApplied: 46.50,
+                items: [{ productId: "prod-1", quantity: 3, price: 1.35 }, { productId: "prod-8", quantity: 2, price: 2.20 }],
+                subtotal: 8.45,
+                tax: 1.35,
+                deliveryFee: 0,
+                total: 9.80,
+                paymentMethod: "Pago Móvil",
+                deliveryCity: null,
+                deliveryAddress: null
+            }
+        ];
+
+        let deliveries = [
+            { id: "DEL-101", invoiceId: "FACT-00001", client: "Carlos Arturo Castro", city: "Calabozo", address: "Av. Miranda, Sector Centro", driver: "Carlos 'Rayo' Méndez", status: "En Ruta", eta: "12 min", lat: 8.9322, lng: -67.4281 },
+            { id: "DEL-102", invoiceId: "FACT-00002", client: "Valentina Mendoza", city: "Caracas", address: "Av. Francisco de Miranda, Altamira", driver: "Luisana Torres", status: "Preparando", eta: "22 min", lat: 10.4961, lng: -66.8531 }
+        ];
+
+        let carrito = [];
+        let posFiltroCategoria = "all";
+
+        // ================= INICIALIZACIÓN =================
+        window.onload = function() {
+            lucide.createIcons();
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+            populateSelectors();
+            updateDashboard();
+            renderPOSProducts();
+            renderProductTable();
+            renderCategoryTable();
+            renderClientTable();
+            renderInvoiceTable();
+            renderDeliveryList();
+        };
+
+        // ================= CONFIGURACIÓN WINDOWS 11 PRO =================
+        function toggleSettingsPanel() {
+            const drawer = document.getElementById('settings-drawer');
+            drawer.classList.toggle('translate-x-full');
+        }
+
+        function setSystemTheme(mode) {
+            if (mode === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('theme-btn-dark').classList.add('border-2', 'border-accent');
+                document.getElementById('theme-btn-light').classList.remove('border-2', 'border-accent');
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.getElementById('theme-btn-light').classList.add('border-2', 'border-accent');
+                document.getElementById('theme-btn-dark').classList.remove('border-2', 'border-accent');
+            }
+            showNotification(`Tema Windows 11 ${mode === 'dark' ? 'Oscuro' : 'Claro'} activado.`);
+        }
+
+        function setAccentColor(primary, hover) {
+            document.documentElement.style.setProperty('--accent-color', primary);
+            document.documentElement.style.setProperty('--accent-hover', hover);
+            document.documentElement.style.setProperty('--accent-light', primary + '22');
+            showNotification("Color de énfasis actualizado.");
+        }
+
+        function setWallpaper(preset) {
+            const body = document.body;
+            const wallpapers = {
+                'bloom-light': 'linear-gradient(135deg, #e0e7ff 0%, #f0f9ff 50%, #dbeafe 100%)',
+                'bloom-dark': 'linear-gradient(135deg, #09090b 0%, #1e1b4b 50%, #0f172a 100%)',
+                'aurora': 'linear-gradient(135deg, #d1fae5 0%, #ecfdf5 50%, #cffafe 100%)',
+                'sunset': 'linear-gradient(135deg, #fef3c7 0%, #ffe4e6 50%, #f3e8ff 100%)',
+                'mica-img-1': 'url("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1920&q=80")'
+            };
+            if (preset === 'bloom-dark' || preset === 'mica-img-1') {
+                setSystemTheme('dark');
+            } else {
+                setSystemTheme('light');
+            }
+            body.style.backgroundImage = wallpapers[preset];
+            showNotification("Fondo de pantalla aplicado.");
+        }
+
+        function changeStoreBranch(branch) {
+            const coords = {
+                caracas: [10.4806, -66.9036, "Caracas"],
+                calabozo: [8.9322, -67.4281, "Calabozo"],
+                valencia: [10.1620, -68.0077, "Valencia"],
+                maracaibo: [10.6545, -71.6406, "Maracaibo"]
+            };
+            const [lat, lng, name] = coords[branch];
+            showNotification(`Sucursal activa cambiada a ${name}, Venezuela.`);
+            if (venMap) venMap.flyTo([lat, lng], 13);
+        }
+
+        // ================= RELOJ Y TASA =================
+        function updateLiveClock() {
+            const now = new Date();
+            const dateEl = document.getElementById('live-date');
+            const timeEl = document.getElementById('live-time');
+            if (dateEl) dateEl.innerText = now.toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' });
+            if (timeEl) timeEl.innerText = now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        }
+
+        function updateExchangeRate(val) {
+            const parsed = parseFloat(val);
+            if (!isNaN(parsed) && parsed > 0) {
+                tasaCambio = parsed;
+                renderPOSProducts();
+                renderProductTable();
+                renderCart();
+                updateDashboard();
+            }
+        }
+
+        function getBsEquivalent(usd) {
+            return (usd * tasaCambio).toFixed(2);
+        }
+
+        function calculateModalBs(usdVal) {
+            const usd = parseFloat(usdVal);
+            const inputBs = document.getElementById('modal-product-price-bs');
+            if (inputBs) inputBs.value = !isNaN(usd) ? `Bs. ${(usd * tasaCambio).toFixed(2)}` : "Bs. 0.00";
+        }
+
+        // ================= NAVEGACIÓN DE PESTAÑAS =================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            const activeTab = document.getElementById(`tab-${tabId}`);
+            if (activeTab) {
+                activeTab.classList.remove('hidden');
+                activeTab.classList.add('block');
+            }
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-accent', 'text-white', 'shadow-sm');
+                btn.classList.add('opacity-80');
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-accent', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('opacity-80');
+            }
+
+            if (tabId === 'delivery') {
+                setTimeout(initVenezuelaMap, 150);
+            }
+            if (tabId === 'dashboard') updateDashboard();
+            if (tabId === 'pos') renderPOSProducts();
+            if (tabId === 'productos') renderProductTable();
+            if (tabId === 'facturas') renderInvoiceTable();
+        }
+
+        // ================= MAPA INTERACTIVO DE VENEZUELA (LEAFLET) =================
+        function initVenezuelaMap() {
+            if (!venMap) {
+                venMap = L.map('venezuela-map').setView([7.5, -66.0], 6);
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; OpenStreetMap &copy; CARTO • Venezuela Delivery'
+                }).addTo(venMap);
+            }
+            venMap.invalidateSize();
+            renderVenezuelaMarkers();
+        }
+
+        function renderVenezuelaMarkers() {
+            if (!venMap) return;
+            deliveryMarkers.forEach(m => venMap.removeLayer(m));
+            deliveryMarkers = [];
+
+            // Marcadores de Sedes Principales
+            Object.entries(VENEZUELA_CITIES).forEach(([city, coords]) => {
+                const icon = L.divIcon({
+                    html: `<div class="bg-blue-600 text-white p-1.5 rounded-full shadow-lg border-2 border-white flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>`,
+                    className: '',
+                    iconSize: [28, 28]
+                });
+                const marker = L.marker([coords.lat, coords.lng], { icon })
+                    .addTo(venMap)
+                    .bindPopup(`<b>Sede Rx Super ${city}</b><br>Centro de Distribución Activo`);
+                deliveryMarkers.push(marker);
+            });
+
+            // Marcadores de Motorizados Activos
+            deliveries.forEach(del => {
+                const motoIcon = L.divIcon({
+                    html: `<div class="bg-rose-600 text-white p-2 rounded-full shadow-xl border-2 border-white animate-bounce flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg></div>`,
+                    className: '',
+                    iconSize: [34, 34]
+                });
+                const marker = L.marker([del.lat + 0.015, del.lng + 0.015], { icon: motoIcon })
+                    .addTo(venMap)
+                    .bindPopup(`<b>🛵 ${del.id} (${del.status})</b><br>Cliente: ${del.client}<br>Destino: ${del.address}, ${del.city}<br>ETA: ${del.eta}`);
+                deliveryMarkers.push(marker);
+            });
+        }
+
+        function focusVenezuelaCity(lat, lng, cityName) {
+            if (!venMap) initVenezuelaMap();
+            venMap.flyTo([lat, lng], 13, { duration: 1.2 });
+            showNotification(`Enfocando radar en ${cityName}, Venezuela.`);
+        }
+
+        function resetVenezuelaMap() {
+            if (venMap) venMap.flyTo([7.5, -66.0], 6, { duration: 1.2 });
+        }
+
+        function renderDeliveryList() {
+            const container = document.getElementById('delivery-orders-list');
+            const badge = document.getElementById('delivery-badge');
+            const dashDel = document.getElementById('dash-active-deliveries');
+            
+            const activeCount = deliveries.filter(d => d.status !== 'Entregado').length;
+            if (badge) badge.innerText = activeCount;
+            if (dashDel) dashDel.innerText = activeCount;
+
+            if (!container) return;
+            container.innerHTML = deliveries.map(d => `
+                <div class="win11-card p-3.5 space-y-2 border-l-4 ${d.status === 'Entregado' ? 'border-emerald-500 opacity-75' : 'border-rose-500'}">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${d.status === 'Entregado' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">${d.id} • ${d.status}</span>
+                            <h4 class="font-extrabold text-sm mt-1">${d.client}</h4>
+                        </div>
+                        <button onclick="focusVenezuelaCity(${d.lat}, ${d.lng}, '${d.city}')" class="p-1.5 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white transition-colors" title="Ver en Mapa">
+                            <i data-lucide="navigation" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] opacity-80 flex items-center gap-1">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500"></i> ${d.address}, <strong>${d.city}</strong>
+                    </p>
+                    <div class="flex items-center justify-between pt-2 border-t text-[11px]">
+                        <span class="opacity-75 flex items-center gap-1"><i data-lucide="bike" class="w-3.5 h-3.5"></i> ${d.driver}</span>
+                        ${d.status !== 'Entregado' ? `
+                            <button onclick="markDeliveryCompleted('${d.id}')" class="text-emerald-500 font-extrabold hover:underline">Marcar Entregado</button>
+                        ` : '<span class="text-emerald-500 font-bold">✓ Completado</span>'}
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function markDeliveryCompleted(delId) {
+            const del = deliveries.find(d => d.id === delId);
+            if (del) {
+                del.status = "Entregado";
+                renderDeliveryList();
+                renderVenezuelaMarkers();
+                showNotification(`Pedido ${delId} entregado con éxito en ${del.city}.`);
+            }
+        }
+
+        function openNewDeliveryModal() {
+            openModal('modal-delivery');
+        }
+
+        function createManualDelivery(e) {
+            e.preventDefault();
+            const client = document.getElementById('del-client').value;
+            const city = document.getElementById('del-city').value;
+            const address = document.getElementById('del-address').value;
+            const driver = document.getElementById('del-driver').value;
+            const coords = VENEZUELA_CITIES[city] || VENEZUELA_CITIES["Caracas"];
+
+            const newDel = {
+                id: `DEL-${101 + deliveries.length}`,
+                invoiceId: "MANUAL",
+                client,
+                city,
+                address,
+                driver,
+                status: "En Ruta",
+                eta: "18 min",
+                lat: coords.lat + (Math.random() - 0.5) * 0.03,
+                lng: coords.lng + (Math.random() - 0.5) * 0.03
+            };
+            deliveries.unshift(newDel);
+            closeModal('modal-delivery');
+            renderDeliveryList();
+            renderVenezuelaMarkers();
+            focusVenezuelaCity(newDel.lat, newDel.lng, city);
+            showNotification(`Motorizado despachado hacia ${city}.`);
+        }
+
+        // ================= POS CON IMÁGENES DE PRODUCTOS =================
+        function filterPOSCategory(catId) {
+            posFiltroCategoria = catId;
+            renderPOSProducts();
+        }
+
+        function renderPOSProducts() {
+            const filterContainer = document.getElementById('pos-category-filters');
+            if (filterContainer) {
+                filterContainer.innerHTML = `
+                    <button onclick="filterPOSCategory('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${posFiltroCategoria === 'all' ? 'bg-accent text-white shadow' : 'bg-black/5 hover:bg-black/10'}">Todos</button>
+                ` + categorias.map(c => `
+                    <button onclick="filterPOSCategory('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${posFiltroCategoria === c.id ? 'bg-accent text-white shadow' : 'bg-black/5 hover:bg-black/10'}">${c.name}</button>
+                `).join('');
+            }
+
+            const query = (document.getElementById('pos-search')?.value || '').toLowerCase();
+            const grid = document.getElementById('pos-products-grid');
+            if (!grid) return;
+
+            const filtrados = productos.filter(p => {
+                const matchCat = posFiltroCategoria === 'all' || p.categoryId === posFiltroCategoria;
+                const matchText = p.name.toLowerCase().includes(query) || p.code.includes(query);
+                return matchCat && matchText;
+            });
+
+            if (filtrados.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center opacity-60 text-xs">No hay productos que coincidan con la búsqueda.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtrados.map(p => {
+                const sinStock = p.stock <= 0;
+                const fallbackImg = `https://placehold.co/400x300/2563eb/ffffff?text=${encodeURIComponent(p.name.substring(0, 12))}`;
+                return `
+                    <div onclick="${sinStock ? '' : `addToCart('${p.id}')`}" class="win11-card overflow-hidden cursor-pointer flex flex-col justify-between group ${sinStock ? 'opacity-50 cursor-not-allowed' : ''}">
+                        <div class="relative h-28 w-full overflow-hidden bg-slate-200">
+                            <img src="${p.image || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                            <span class="absolute top-2 right-2 text-[10px] font-extrabold px-2 py-0.5 rounded-full backdrop-blur-md ${sinStock ? 'bg-rose-600 text-white' : 'bg-black/65 text-white'}">
+                                Stock: ${p.stock}
+                            </span>
+                        </div>
+                        <div class="p-3 space-y-1.5">
+                            <h4 class="font-bold text-xs line-clamp-1">${p.name}</h4>
+                            <div class="flex items-end justify-between pt-1 border-t border-slate-200/30">
+                                <div>
+                                    <span class="text-sm font-extrabold text-accent block">$${p.price.toFixed(2)}</span>
+                                    <span class="text-[10px] font-extrabold text-emerald-500 block">Bs. ${getBsEquivalent(p.price)}</span>
+                                </div>
+                                <div class="p-1.5 rounded-xl bg-accent-soft text-accent group-hover:bg-accent group-hover:text-white transition-colors">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function addToCart(productId) {
+            const prod = productos.find(p => p.id === productId);
+            if (!prod || prod.stock <= 0) return;
+
+            const existing = carrito.find(i => i.productId === productId);
+            if (existing) {
+                if (existing.quantity >= prod.stock) {
+                    showNotification(`Stock máximo alcanzado (${prod.stock} disponibles).`, "warning");
+                    return;
+                }
+                existing.quantity++;
+            } else {
+                carrito.push({ productId, quantity: 1, price: prod.price });
+            }
+            renderCart();
+        }
+
+        function updateCartQty(productId, qty) {
+            const item = carrito.find(i => i.productId === productId);
+            const prod = productos.find(p => p.id === productId);
+            if (!item || !prod) return;
+            qty = parseInt(qty);
+            if (isNaN(qty) || qty <= 0) {
+                carrito = carrito.filter(i => i.productId !== productId);
+            } else {
+                item.quantity = Math.min(qty, prod.stock);
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            carrito = [];
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('pos-cart-items');
+            const hasDelivery = document.getElementById('pos-delivery-toggle')?.checked || false;
+            const deliveryRow = document.getElementById('pos-delivery-fee-row');
+            if (deliveryRow) deliveryRow.classList.toggle('hidden', !hasDelivery);
+
+            if (!container) return;
+            if (carrito.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center opacity-50 py-12">
+                        <i data-lucide="shopping-bag" class="w-10 h-10 mb-2"></i>
+                        <p class="text-xs font-bold">Carrito Vacío</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                updateTotalsDisplay(0, 0, 0, 0);
+                return;
+            }
+
+            let subtotal = 0;
+            container.innerHTML = carrito.map(item => {
+                const prod = productos.find(p => p.id === item.productId);
+                const lineTotal = item.quantity * item.price;
+                subtotal += lineTotal;
+                return `
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <img src="${prod.image}" class="w-10 h-10 rounded-xl object-cover flex-shrink-0">
+                        <div class="flex-grow min-w-0">
+                            <h5 class="font-bold text-xs truncate">${prod.name}</h5>
+                            <span class="text-[11px] text-accent font-bold">$${item.price.toFixed(2)}</span>
+                        </div>
+                        <div class="flex items-center gap-1 border rounded-xl px-1.5 py-0.5">
+                            <button onclick="updateCartQty('${item.productId}', ${item.quantity - 1})" class="p-0.5 hover:text-rose-500"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                            <span class="text-xs font-extrabold px-1">${item.quantity}</span>
+                            <button onclick="updateCartQty('${item.productId}', ${item.quantity + 1})" class="p-0.5 hover:text-emerald-500"><i data-lucide="plus" class="w-3 h-3"></i></button>
+                        </div>
+                        <div class="text-right min-w-[65px]">
+                            <span class="text-xs font-extrabold block">$${lineTotal.toFixed(2)}</span>
+                            <span class="text-[10px] text-emerald-500 font-bold block">Bs. ${getBsEquivalent(lineTotal)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+
+            const tax = subtotal * 0.16;
+            const deliveryFee = hasDelivery ? 2.50 : 0;
+            const total = subtotal + tax + deliveryFee;
+            updateTotalsDisplay(subtotal, tax, deliveryFee, total);
+        }
+
+        function updateTotalsDisplay(sub, tax, delFee, total) {
+            document.getElementById('pos-subtotal').innerText = `$${sub.toFixed(2)}`;
+            document.getElementById('pos-tax').innerText = `$${tax.toFixed(2)}`;
+            document.getElementById('pos-total').innerText = `$${total.toFixed(2)}`;
+            document.getElementById('pos-total-bs').innerText = `Bs. ${getBsEquivalent(total)}`;
+        }
+
+        // ================= PASARELA DE PAGO (EFECTIVO, PAGO MÓVIL, TARJETA, BIOPAGO) =================
+        function openPaymentModal() {
+            if (carrito.length === 0) {
+                showNotification("Agrega productos al carrito antes de cobrar.", "error");
+                return;
+            }
+            const totalUsd = parseFloat(document.getElementById('pos-total').innerText.replace('$', ''));
+            document.getElementById('pay-modal-usd').innerText = `$${totalUsd.toFixed(2)}`;
+            document.getElementById('pay-modal-bs').innerText = `Bs. ${getBsEquivalent(totalUsd)}`;
+
+            const hasDelivery = document.getElementById('pos-delivery-toggle').checked;
+            const delBox = document.getElementById('payment-delivery-address-box');
+            delBox.classList.toggle('hidden', !hasDelivery);
+
+            const clientId = document.getElementById('pos-client-select').value;
+            const cli = clientes.find(c => c.id === clientId);
+            if (cli && cli.address && hasDelivery) {
+                document.getElementById('pay-delivery-address').value = cli.address;
+            }
+
+            biopagoVerified = false;
+            selectPaymentMethod('Efectivo');
+            openModal('modal-pago');
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.pm-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-accent', 'text-accent');
+            });
+            const active = document.getElementById(`pm-btn-${method}`);
+            if (active) active.classList.add('border-2', 'border-accent', 'text-accent');
+
+            const details = document.getElementById('payment-method-details');
+            const totalUsd = parseFloat(document.getElementById('pos-total').innerText.replace('$', ''));
+            const totalBs = getBsEquivalent(totalUsd);
+
+            if (method === 'Efectivo') {
+                details.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold">Pago en Efectivo (Divisas USD / Bolívares)</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">Caja Abierta</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[10px] font-bold opacity-75 block mb-1">Monto Recibido ($)</label>
+                                <input type="number" id="cash-received" value="${totalUsd.toFixed(2)}" step="0.01" oninput="calcCashChange(${totalUsd})" class="w-full px-3 py-2 border rounded-xl text-sm font-extrabold">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold opacity-75 block mb-1">Vuelto / Cambio</label>
+                                <div id="cash-change-display" class="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-500 font-extrabold text-sm">$0.00 (Bs. 0.00)</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (method === 'Pago Móvil') {
+                details.innerHTML = `
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex justify-between items-center">
+                            <div>
+                                <span class="font-extrabold text-indigo-500 block">Datos Comercio Rx Super:</span>
+                                <span>Banco de Venezuela (0102) • RIF: J-50021345-0 • Tel: 0414-5550199</span>
+                            </div>
+                            <span class="font-extrabold text-emerald-500 text-sm">Bs. ${totalBs}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="pm-phone" placeholder="Teléfono Emisor (04XX-...)" class="px-3 py-2 border rounded-xl text-xs">
+                            <input type="text" id="pm-ref" placeholder="N° Referencia (Últimos 6 díg.)" class="px-3 py-2 border rounded-xl text-xs font-mono">
+                        </div>
+                    </div>
+                `;
+            } else if (method === 'Tarjeta') {
+                details.innerHTML = `
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold">Punto de Venta Inalámbrico (Débito / Crédito)</span>
+                            <span class="text-amber-500 font-bold">Bs. ${totalBs}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="card-type" class="px-3 py-2 border rounded-xl text-xs font-bold">
+                                <option>Tarjeta de Débito Nacional</option>
+                                <option>Tarjeta de Crédito Visa/Master</option>
+                                <option>Tarjeta Internacional</option>
+                            </select>
+                            <input type="text" id="card-approval" placeholder="Código Aprobación POS" value="AP-${Math.floor(100000 + Math.random()*900000)}" class="px-3 py-2 border rounded-xl text-xs font-mono">
+                        </div>
+                    </div>
+                `;
+            } else if (method === 'Biopago Huella') {
+                details.innerHTML = `
+                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <div onclick="simulateFingerprintScan()" class="relative w-24 h-24 rounded-2xl border-2 border-dashed ${biopagoVerified ? 'border-emerald-500 bg-emerald-500/15' : 'border-accent bg-accent-soft'} flex items-center justify-center cursor-pointer overflow-hidden flex-shrink-0 group">
+                            <i data-lucide="fingerprint" class="w-12 h-12 ${biopagoVerified ? 'text-emerald-500' : 'text-accent'} transition-transform group-hover:scale-110"></i>
+                            ${!biopagoVerified ? '<div class="scanner-laser"></div>' : ''}
+                        </div>
+                        <div class="space-y-1.5 text-center sm:text-left">
+                            <span class="text-xs font-extrabold uppercase tracking-wider ${biopagoVerified ? 'text-emerald-500' : 'text-accent'}">
+                                ${biopagoVerified ? '✓ Huella Digital Verificada' : 'BiopagoBDV • Lector Biométrico'}
+                            </span>
+                            <p class="text-[11px] opacity-80">
+                                ${biopagoVerified 
+                                    ? 'Identidad confirmada con Banco de Venezuela. Listo para debitar Bs. ' + totalBs 
+                                    : 'Toca el sensor de huella digital para autenticar la identidad del cliente.'}
+                            </p>
+                            ${!biopagoVerified ? `
+                                <button type="button" onclick="simulateFingerprintScan()" class="px-3 py-1.5 bg-accent text-white rounded-xl text-[11px] font-bold shadow">
+                                    Escanear Huella Ahora
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function calcCashChange(totalUsd) {
+            const received = parseFloat(document.getElementById('cash-received').value) || 0;
+            const diff = Math.max(0, received - totalUsd);
+            document.getElementById('cash-change-display').innerText = `$${diff.toFixed(2)} (Bs. ${getBsEquivalent(diff)})`;
+        }
+
+        function simulateFingerprintScan() {
+            showNotification("Escaneando huella dactilar en servidor biométrico...", "success");
+            setTimeout(() => {
+                biopagoVerified = true;
+                selectPaymentMethod('Biopago Huella');
+                showNotification("¡Huella verificada con éxito! Biopago autorizado.");
+            }, 900);
+        }
+
+        function finalizeCheckout() {
+            if (selectedPaymentMethod === 'Biopago Huella' && !biopagoVerified) {
+                showNotification("Por favor escanea la huella digital del cliente primero.", "warning");
+                return;
+            }
+
+            const clientId = document.getElementById('pos-client-select').value;
+            const cli = clientes.find(c => c.id === clientId);
+            const hasDelivery = document.getElementById('pos-delivery-toggle').checked;
+            const deliveryCity = hasDelivery ? document.getElementById('pay-delivery-city').value : null;
+            const deliveryAddress = hasDelivery ? (document.getElementById('pay-delivery-address').value || "Dirección Principal") : null;
+
+            const subtotal = parseFloat(document.getElementById('pos-subtotal').innerText.replace('$', ''));
+            const tax = parseFloat(document.getElementById('pos-tax').innerText.replace('$', ''));
+            const deliveryFee = hasDelivery ? 2.50 : 0;
+            const total = subtotal + tax + deliveryFee;
+
+            const facturaId = `FACT-${String(facturas.length + 1).padStart(5, '0')}`;
+            const nuevaFactura = {
+                id: facturaId,
+                timestamp: new Date(),
+                clientId,
+                rateApplied: tasaCambio,
+                items: JSON.parse(JSON.stringify(carrito)),
+                subtotal,
+                tax,
+                deliveryFee,
+                total,
+                paymentMethod: selectedPaymentMethod,
+                deliveryCity,
+                deliveryAddress
+            };
+
+            // Descontar stock
+            carrito.forEach(item => {
+                const p = productos.find(prod => prod.id === item.productId);
+                if (p) p.stock -= item.quantity;
+            });
+
+            facturas.push(nuevaFactura);
+
+            // Si lleva delivery, crear ruta en mapa de Venezuela
+            if (hasDelivery) {
+                const coords = VENEZUELA_CITIES[deliveryCity] || VENEZUELA_CITIES["Caracas"];
+                deliveries.unshift({
+                    id: `DEL-${101 + deliveries.length}`,
+                    invoiceId: facturaId,
+                    client: cli ? cli.name : "Cliente POS",
+                    city: deliveryCity,
+                    address: deliveryAddress,
+                    driver: "Carlos 'Rayo' Méndez",
+                    status: "En Ruta",
+                    eta: "15 min",
+                    lat: coords.lat,
+                    lng: coords.lng
+                });
+                renderDeliveryList();
+            }
+
+            carrito = [];
+            document.getElementById('pos-delivery-toggle').checked = false;
+            closeModal('modal-pago');
+            renderCart();
+            renderPOSProducts();
+            updateDashboard();
+            renderInvoiceTable();
+
+            showNotification(`¡Factura ${facturaId} pagada vía ${selectedPaymentMethod}!`);
+            viewReceipt(facturaId);
+        }
+
+        // ================= FACTURACIÓN VISUAL =================
+        function viewReceipt(invoiceId) {
+            const fact = facturas.find(f => f.id === invoiceId);
+            if (!fact) return;
+            const cli = clientes.find(c => c.id === fact.clientId);
+            const rate = fact.rateApplied || tasaCambio;
+            const fechaObj = new Date(fact.timestamp);
+
+            document.getElementById('rec-number').innerText = fact.id;
+            document.getElementById('rec-rate').innerText = rate.toFixed(2);
+            document.getElementById('rec-date').innerText = fechaObj.toLocaleDateString('es-VE');
+            document.getElementById('rec-time').innerText = fechaObj.toLocaleTimeString('es-VE');
+            document.getElementById('rec-payment-method').innerText = fact.paymentMethod;
+            document.getElementById('rec-client-name').innerText = cli ? cli.name : "Consumidor Final";
+            document.getElementById('rec-client-id').innerText = cli ? cli.govId : "V-00000000";
+
+            const delBadge = document.getElementById('rec-delivery-badge');
+            const delRow = document.getElementById('rec-delivery-row');
+            if (fact.deliveryFee > 0) {
+                delBadge.classList.remove('hidden');
+                delRow.classList.remove('hidden');
+                document.getElementById('rec-delivery-info').innerText = `${fact.deliveryCity} - ${fact.deliveryAddress}`;
+            } else {
+                delBadge.classList.add('hidden');
+                delRow.classList.add('hidden');
+            }
+
+            document.getElementById('rec-items-list').innerHTML = fact.items.map(item => {
+                const prod = productos.find(p => p.id === item.productId);
+                const sub = item.quantity * item.price;
+                return `
+                    <div class="flex justify-between text-[11px] border-b border-dotted pb-1">
+                        <span>${item.quantity}x ${prod ? prod.name : 'Producto'}</span>
+                        <span class="font-bold">$${sub.toFixed(2)} (Bs. ${(sub * rate).toFixed(2)})</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('rec-subtotal').innerText = `$${fact.subtotal.toFixed(2)}`;
+            document.getElementById('rec-tax').innerText = `$${fact.tax.toFixed(2)}`;
+            document.getElementById('rec-total').innerText = `$${fact.total.toFixed(2)}`;
+            document.getElementById('rec-total-bs').innerText = `Bs. ${(fact.total * rate).toFixed(2)}`;
+
+            openModal('modal-factura');
+        }
+
+        function printReceiptSimulated() {
+            showNotification("Enviando factura electrónica a impresora térmica...");
+        }
+
+        // ================= CRUD PRODUCTOS, CATEGORÍAS, CLIENTES, FACTURAS =================
+        function renderProductTable() {
+            const tbody = document.getElementById('product-table-body');
+            if (!tbody) return;
+            const search = (document.getElementById('product-search')?.value || '').toLowerCase();
+            const catFilter = document.getElementById('product-filter-category')?.value || 'all';
+
+            const filtrados = productos.filter(p => {
+                const matchSearch = p.name.toLowerCase().includes(search) || p.code.includes(search);
+                const matchCat = catFilter === 'all' || p.categoryId === catFilter;
+                return matchSearch && matchCat;
+            });
+
+            tbody.innerHTML = filtrados.map(p => {
+                const cat = categorias.find(c => c.id === p.categoryId);
+                const critico = p.stock <= p.minStock;
+                const fallbackImg = `https://placehold.co/100x100/2563eb/ffffff?text=${encodeURIComponent(p.name.substring(0, 3))}`;
+                return `
+                    <tr class="hover:bg-black/5 transition-colors">
+                        <td class="px-5 py-3 flex items-center gap-3">
+                            <img src="${p.image || fallbackImg}" onerror="this.src='${fallbackImg}'" class="w-11 h-11 rounded-xl object-cover shadow-sm">
+                            <div>
+                                <div class="font-extrabold">${p.name}</div>
+                                <div class="text-[10px] opacity-60">${p.unit}</div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3 opacity-80">${cat ? cat.name : 'General'}</td>
+                        <td class="px-5 py-3 text-center font-mono opacity-75">${p.code}</td>
+                        <td class="px-5 py-3 text-right font-extrabold text-accent">$${p.price.toFixed(2)}</td>
+                        <td class="px-5 py-3 text-right font-extrabold text-emerald-500">Bs. ${getBsEquivalent(p.price)}</td>
+                        <td class="px-5 py-3 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${critico ? 'bg-rose-500/15 text-rose-500' : 'bg-emerald-500/15 text-emerald-500'}">${p.stock}</span>
+                        </td>
+                        <td class="px-5 py-3 text-center">
+                            <div class="flex justify-center gap-1.5">
+                                <button onclick="openProductModal('${p.id}')" class="p-1.5 text-accent hover:bg-accent-soft rounded-lg"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                                <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openProductModal(prodId = null) {
+            populateSelectors();
+            document.getElementById('product-modal-form').reset();
+            if (prodId) {
+                const p = productos.find(x => x.id === prodId);
+                document.getElementById('product-modal-title').innerText = "Editar Producto";
+                document.getElementById('modal-product-id').value = p.id;
+                document.getElementById('modal-product-name').value = p.name;
+                document.getElementById('modal-product-image').value = p.image || '';
+                document.getElementById('modal-product-category').value = p.categoryId;
+                document.getElementById('modal-product-code').value = p.code;
+                document.getElementById('modal-product-price').value = p.price;
+                document.getElementById('modal-product-stock').value = p.stock;
+                document.getElementById('modal-product-min').value = p.minStock;
+                calculateModalBs(p.price);
+            } else {
+                document.getElementById('product-modal-title').innerText = "Nuevo Producto";
+                document.getElementById('modal-product-id').value = "";
+            }
+            openModal('modal-producto');
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('modal-product-id').value;
+            const name = document.getElementById('modal-product-name').value;
+            const image = document.getElementById('modal-product-image').value || `https://placehold.co/400x300/2563eb/ffffff?text=${encodeURIComponent(name.substring(0, 10))}`;
+            const categoryId = document.getElementById('modal-product-category').value;
+            const code = document.getElementById('modal-product-code').value;
+            const price = parseFloat(document.getElementById('modal-product-price').value);
+            const stock = parseInt(document.getElementById('modal-product-stock').value);
+            const minStock = parseInt(document.getElementById('modal-product-min').value);
+
+            if (id) {
+                const idx = productos.findIndex(p => p.id === id);
+                productos[idx] = { ...productos[idx], name, image, categoryId, code, price, stock, minStock };
+                showNotification("Producto actualizado.");
+            } else {
+                productos.push({ id: `prod-${Date.now()}`, name, image, categoryId, code, price, stock, minStock, unit: "Und" });
+                showNotification("Producto agregado al catálogo.");
+            }
+            closeModal('modal-producto');
+            renderProductTable();
+            renderPOSProducts();
+            updateDashboard();
+        }
+
+        function deleteProduct(id) {
+            productos = productos.filter(p => p.id !== id);
+            renderProductTable();
+            renderPOSProducts();
+            updateDashboard();
+            showNotification("Producto eliminado.", "warning");
+        }
+
+        function renderCategoryTable() {
+            const tbody = document.getElementById('category-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = categorias.map(c => {
+                const count = productos.filter(p => p.categoryId === c.id).length;
+                return `
+                    <tr class="hover:bg-black/5">
+                        <td class="px-5 py-3 font-extrabold">${c.name}</td>
+                        <td class="px-5 py-3 opacity-75">${c.description || '-'}</td>
+                        <td class="px-5 py-3 text-center font-extrabold text-accent">${count}</td>
+                        <td class="px-5 py-3 text-center">
+                            <button onclick="editCategory('${c.id}')" class="p-1.5 text-accent"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                            <button onclick="deleteCategory('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function saveCategory(e) {
+            e.preventDefault();
+            const id = document.getElementById('category-id').value;
+            const name = document.getElementById('category-name').value;
+            const description = document.getElementById('category-description').value;
+            if (id) {
+                const idx = categorias.findIndex(c => c.id === id);
+                categorias[idx] = { id, name, description };
+            } else {
+                categorias.push({ id: `cat-${Date.now()}`, name, description });
+            }
+            resetCategoryForm();
+            renderCategoryTable();
+            populateSelectors();
+            showNotification("Categoría guardada.");
+        }
+
+        function editCategory(id) {
+            const c = categorias.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('category-form-title').innerText = "Editar Categoría";
+            document.getElementById('category-id').value = c.id;
+            document.getElementById('category-name').value = c.name;
+            document.getElementById('category-description').value = c.description;
+        }
+
+        function deleteCategory(id) {
+            if (productos.some(p => p.categoryId === id)) {
+                showNotification("Categoría en uso por productos.", "error");
+                return;
+            }
+            categorias = categorias.filter(c => c.id !== id);
+            renderCategoryTable();
+            populateSelectors();
+        }
+
+        function resetCategoryForm() {
+            document.getElementById('category-form-title').innerText = "Nueva Categoría";
+            document.getElementById('category-id').value = "";
+            document.getElementById('category-form').reset();
+        }
+
+        function renderClientTable() {
+            const tbody = document.getElementById('client-table-body');
+            if (!tbody) return;
+            const q = (document.getElementById('client-search')?.value || '').toLowerCase();
+            const filtrados = clientes.filter(c => c.name.toLowerCase().includes(q) || c.govId.toLowerCase().includes(q));
+            tbody.innerHTML = filtrados.map(c => `
+                <tr class="hover:bg-black/5">
+                    <td class="px-5 py-3 font-extrabold">${c.name}</td>
+                    <td class="px-5 py-3 font-mono">${c.govId}</td>
+                    <td class="px-5 py-3">${c.phone || '-'}</td>
+                    <td class="px-5 py-3 opacity-75">${c.address || '-'}</td>
+                    <td class="px-5 py-3 text-center">
+                        ${c.id === 'cli-gen' ? '<span class="opacity-40">Sistema</span>' : `
+                            <button onclick="editClient('${c.id}')" class="p-1.5 text-accent"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                            <button onclick="deleteClient('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function saveClient(e) {
+            e.preventDefault();
+            const id = document.getElementById('client-id').value;
+            const name = document.getElementById('client-name').value;
+            const govId = document.getElementById('client-gov-id').value;
+            const phone = document.getElementById('client-phone').value;
+            const address = document.getElementById('client-address').value;
+            if (id) {
+                const idx = clientes.findIndex(c => c.id === id);
+                clientes[idx] = { id, name, govId, phone, address };
+            } else {
+                clientes.push({ id: `cli-${Date.now()}`, name, govId, phone, address });
+            }
+            resetClientForm();
+            renderClientTable();
+            populateSelectors();
+            showNotification("Cliente registrado.");
+        }
+
+        function editClient(id) {
+            const c = clientes.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('client-form-title').innerText = "Editar Cliente";
+            document.getElementById('client-id').value = c.id;
+            document.getElementById('client-name').value = c.name;
+            document.getElementById('client-gov-id').value = c.govId;
+            document.getElementById('client-phone').value = c.phone || '';
+            document.getElementById('client-address').value = c.address || '';
+        }
+
+        function deleteClient(id) {
+            clientes = clientes.filter(c => c.id !== id);
+            renderClientTable();
+            populateSelectors();
+        }
+
+        function resetClientForm() {
+            document.getElementById('client-form-title').innerText = "Registrar Cliente";
+            document.getElementById('client-id').value = "";
+            document.getElementById('client-form').reset();
+        }
+
+        function quickSaveClient(e) {
+            e.preventDefault();
+            const id = `cli-${Date.now()}`;
+            const name = document.getElementById('quick-client-name').value;
+            const govId = document.getElementById('quick-client-gov-id').value;
+            const phone = document.getElementById('quick-client-phone').value;
+            const address = document.getElementById('quick-client-address').value;
+            clientes.push({ id, name, govId, phone, address });
+            populateSelectors();
+            document.getElementById('pos-client-select').value = id;
+            closeModal('modal-cliente');
+            renderClientTable();
+            showNotification(`Cliente ${name} agregado.`);
+        }
+
+        function renderInvoiceTable() {
+            const tbody = document.getElementById('invoice-table-body');
+            if (!tbody) return;
+            const q = (document.getElementById('invoice-search')?.value || '').toLowerCase();
+            const list = [...facturas].reverse().filter(f => {
+                const cli = clientes.find(c => c.id === f.clientId);
+                return f.id.toLowerCase().includes(q) || (cli && cli.name.toLowerCase().includes(q)) || f.paymentMethod.toLowerCase().includes(q);
+            });
+
+            tbody.innerHTML = list.map(f => {
+                const cli = clientes.find(c => c.id === f.clientId);
+                const rate = f.rateApplied || tasaCambio;
+                return `
+                    <tr class="hover:bg-black/5">
+                        <td class="px-5 py-3.5 font-extrabold text-accent">${f.id}</td>
+                        <td class="px-5 py-3.5 opacity-75">${new Date(f.timestamp).toLocaleDateString('es-VE')}</td>
+                        <td class="px-5 py-3.5 font-bold">${cli ? cli.name : 'General'}</td>
+                        <td class="px-5 py-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-accent-soft text-accent">${f.paymentMethod}</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-right font-extrabold">$${f.total.toFixed(2)}</td>
+                        <td class="px-5 py-3.5 text-right font-extrabold text-emerald-500">Bs. ${(f.total * rate).toFixed(2)}</td>
+                        <td class="px-5 py-3.5 text-center">
+                            <button onclick="viewReceipt('${f.id}')" class="p-1.5 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white transition-colors">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function populateSelectors() {
+            const posCli = document.getElementById('pos-client-select');
+            if (posCli) posCli.innerHTML = clientes.map(c => `<option value="${c.id}">${c.name} (${c.govId})</option>`).join('');
+            const modCat = document.getElementById('modal-product-category');
+            if (modCat) modCat.innerHTML = categorias.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            const filCat = document.getElementById('product-filter-category');
+            if (filCat) filCat.innerHTML = '<option value="all">Todas las Categorías</option>' + categorias.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        function updateDashboard() {
+            const totalUsd = facturas.reduce((acc, f) => acc + f.total, 0);
+            document.getElementById('dash-sales-today').innerText = `$${totalUsd.toFixed(2)}`;
+            document.getElementById('dash-sales-today-bs').innerText = `Bs. ${getBsEquivalent(totalUsd)}`;
+            document.getElementById('dash-sales-count').innerText = `${facturas.length} Facturas emitidas`;
+            document.getElementById('dash-total-products').innerText = productos.length;
+            const low = productos.filter(p => p.stock <= p.minStock);
+            document.getElementById('dash-low-stock-count').innerText = `${low.length} bajo mínimo`;
+            document.getElementById('dash-total-clients').innerText = clientes.length;
+
+            const lowBody = document.getElementById('dashboard-low-stock-list');
+            if (lowBody) {
+                lowBody.innerHTML = low.map(p => {
+                    const cat = categorias.find(c => c.id === p.categoryId);
+                    return `
+                        <tr>
+                            <td class="py-2.5 font-bold">${p.name}</td>
+                            <td class="py-2.5 opacity-75">${cat ? cat.name : '-'}</td>
+                            <td class="py-2.5 text-center">${p.minStock}</td>
+                            <td class="py-2.5 text-right font-extrabold text-rose-500">${p.stock} ${p.unit}</td>
+                        </tr>
+                    `;
+                }).join('') || '<tr><td colspan="4" class="py-4 text-center opacity-50">Inventario óptimo</td></tr>';
+            }
+
+            const recentDiv = document.getElementById('dashboard-recent-sales');
+            if (recentDiv) {
+                recentDiv.innerHTML = [...facturas].reverse().slice(0, 4).map(f => {
+                    const cli = clientes.find(c => c.id === f.clientId);
+                    return `
+                        <div class="p-3 rounded-xl bg-black/5 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-extrabold text-accent">${f.id} • ${f.paymentMethod}</span>
+                                <div class="text-xs font-bold">${cli ? cli.name : 'General'}</div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-extrabold block">$${f.total.toFixed(2)}</span>
+                                <button onclick="viewReceipt('${f.id}')" class="text-[10px] text-accent font-bold hover:underline">Ver</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ================= INTELIGENCIA ARTIFICIAL GEMINI =================
+        async function callGemini(systemPrompt, userPrompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const data = await res.json();
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || "Sin respuesta disponible.";
+        }
+
+        async function generateBusinessAnalysis() {
+            document.getElementById('ai-modal-title').innerText = "Asesoría Estratégica Comercial";
+            document.getElementById('ai-modal-body').innerHTML = `<div class="py-10 text-center font-bold animate-pulse">Analizando inventario y tasa (${tasaCambio} Bs/$)...</div>`;
+            openModal('modal-ai-result');
+            try {
+                const prompt = `Inventario: ${productos.map(p => `${p.name} (Stock:${p.stock}, $${p.price})`).join(', ')}. Tasa: ${tasaCambio} Bs/$. Crea 2 combos atractivos para Venezuela con precios en $ y Bs.`;
+                const md = await callGemini("Eres consultor experto de supermercados en Venezuela.", prompt);
+                document.getElementById('ai-modal-body').innerHTML = marked.parse(md);
+            } catch (e) {
+                document.getElementById('ai-modal-body').innerText = "Error conectando con el servidor de análisis.";
+            }
+        }
+
+        async function generateRecipeFromCart() {
+            if (carrito.length === 0) return showNotification("Añade productos al carrito primero.", "warning");
+            document.getElementById('ai-modal-title').innerText = "Chef Rx Super • Sugerencia Culinaria";
+            document.getElementById('ai-modal-body').innerHTML = `<div class="py-10 text-center font-bold animate-pulse">Creando receta con tus ingredientes...</div>`;
+            openModal('modal-ai-result');
+            try {
+                const items = carrito.map(i => productos.find(p => p.id === i.productId)?.name).join(', ');
+                const md = await callGemini("Eres un chef venezolano creativo.", `Crea una receta deliciosa usando: ${items}.`);
+                document.getElementById('ai-modal-body').innerHTML = marked.parse(md);
+            } catch (e) {
+                document.getElementById('ai-modal-body').innerText = "Error generando sugerencia culinaria.";
+            }
+        }
+
+        async function generateRecipeFromCart() {
+            if (carrito.length === 0) return showNotification("Añade productos al carrito primero.", "warning");
+            document.getElementById('ai-modal-title').innerText = "✨ Chef IA Rx Super";
+            document.getElementById('ai-modal-body').innerHTML = `<div class="py-10 text-center font-bold animate-pulse">Creando receta con tus ingredientes...</div>`;
+            openModal('modal-ai-result');
+            try {
+                const items = carrito.map(i => productos.find(p => p.id === i.productId)?.name).join(', ');
+                const md = await callGemini("Eres un chef venezolano creativo.", `Crea una receta deliciosa usando: ${items}.`);
+                document.getElementById('ai-modal-body').innerHTML = marked.parse(md);
+            } catch (e) {
+                document.getElementById('ai-modal-body').innerText = "Error conectando con Gemini IA.";
+            }
+        }
+
+        // ================= UTILIDADES MODAL Y TOAST =================
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        function copyToClipboard(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const range = document.createRange();
+            range.selectNode(el);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            window.getSelection().removeAllRanges();
+            showNotification("Copiado al portapapeles.");
+        }
+        function showNotification(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = { success: 'border-emerald-500 text-emerald-500', warning: 'border-amber-500 text-amber-500', error: 'border-rose-500 text-rose-500' };
+            const toast = document.createElement('div');
+            toast.className = `win11-mica px-4 py-3 rounded-2xl shadow-xl border-l-4 ${colors[type] || colors.success} text-xs font-bold flex items-center gap-2.5 animate-win-open`;
+            toast.innerHTML = `<i data-lucide="bell" class="w-4 h-4"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => toast.remove(), 3500);
+        }
+    </script>
+</body>
+</html>
